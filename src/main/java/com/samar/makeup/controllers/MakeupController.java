@@ -6,8 +6,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import com.samar.makeup.dto.MakeupDTO;
 import com.samar.makeup.entities.Brand;
 import com.samar.makeup.entities.Makeup;
 import com.samar.makeup.service.MakeupService;
@@ -18,6 +20,11 @@ public class MakeupController {
 
     @Autowired
     MakeupService makeupService;
+
+    @GetMapping(value = "/")
+    public String welcome() {
+        return "index";
+    }
 
     @RequestMapping("/ListeMakeup")
     public String listeMakeup(ModelMap modelMap,
@@ -44,24 +51,19 @@ public class MakeupController {
     public String saveMakeup(@Valid Makeup makeup, BindingResult bindingResult,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "2") int size) {
-
         int currentPage;
         boolean isNew = false;
-
         if (bindingResult.hasErrors()) return "formMakeup";
-
         if (makeup.getIdMakeup() == null)
             isNew = true;
-
-        makeupService.saveMakeup(makeup);
-
+        MakeupDTO dto = makeupService.convertEntityToDto(makeup);
+        makeupService.saveMakeup(dto);
         if (isNew) {
             Page<Makeup> mak = makeupService.getAllMakeupParPage(page, size);
             currentPage = mak.getTotalPages() - 1;
         } else {
             currentPage = page;
         }
-
         return "redirect:/ListeMakeup?page=" + currentPage + "&size=" + size;
     }
 
